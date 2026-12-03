@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>The Mystery Box Challenge</title>
+  <!-- Game Stylesheets -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+</head>
+
+<body>
+  <div id="game-container" class="game-container">
+    <!-- HTML5 Canvas for the 2D Game World -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Interactive Game HUD (Active Game Scene) -->
+    <header id="game-hud" class="game-hud scene-hidden" aria-label="Game HUD">
+      <!-- Left: Player Profile & Hearts -->
+      <div class="hud-panel hud-left">
+        <div class="avatar-container" title="Explorer Boy">
+          <img src="assets/images/avatar.svg" alt="Avatar" class="avatar-img">
+          <span class="level-badge" id="hud-level-badge">LV 1</span>
+        </div>
+        <div class="status-bars">
+          <div class="player-name">EXPLORER LEO</div>
+          <div class="hearts-container" id="hearts-container" aria-label="Lives">
+            <img src="assets/images/heart.svg" class="heart-icon heart-active" alt="Heart 1">
+            <img src="assets/images/heart.svg" class="heart-icon heart-active" alt="Heart 2">
+            <img src="assets/images/heart.svg" class="heart-icon heart-active" alt="Heart 3">
+          </div>
+        </div>
+      </div>
+
+      <!-- Center: Wooden Banner & Stage Progress -->
+      <div class="hud-panel hud-center">
+        <div class="wooden-banner-container">
+          <div class="wooden-banner-plate">
+            <span class="banner-title" id="stage-title">STAGE 1: Whispering Woods</span>
+          </div>
+        </div>
+        <div class="progress-container">
+          <span class="progress-label">PROGRESS</span>
+          <div class="progress-track" role="progressbar" aria-valuenow="35" aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-fill" id="hud-progress-fill" style="width: 35%;">
+              <span class="progress-shine"></span>
+            </div>
+          </div>
+          <span class="progress-pct" id="hud-progress-text">35%</span>
+        </div>
+      </div>
+
+      <!-- Right: Score, Stars & Controls -->
+      <div class="hud-panel hud-right">
+        <div class="counters-group">
+          <!-- Coins Counter -->
+          <div class="hud-pill counter-pill" title="Collected Coins">
+            <img src="assets/images/coin.svg" class="counter-icon coin-spin-slow" alt="Coins">
+            <span class="counter-value" id="hud-score-coins">0</span>
+          </div>
+          <!-- Stars Counter -->
+          <div class="hud-pill counter-pill" title="Stage Stars">
+            <img src="assets/images/star.svg" class="counter-icon star-pulse-slow" alt="Stars">
+            <span class="counter-value" id="hud-score-stars">0 / 3</span>
+          </div>
+        </div>
+
+        <div class="hud-controls">
+          <!-- Audio Toggle & Volume Popover Wrapper -->
+          <div class="hud-sound-wrapper" id="hud-sound-wrapper">
+            <button id="btn-hud-sound" class="btn-icon btn-cartoon" title="Sound & Volume (Click to Toggle, Hover for Volume)" aria-label="Toggle Sound">
+              <span class="icon-label" id="hud-sound-icon">🔊</span>
+            </button>
+            <!-- Volume Slider Popover -->
+            <div id="volume-popover" class="volume-popover popover-hidden" role="dialog" aria-label="Volume Control">
+              <div class="volume-popover-content">
+                <div class="volume-popover-header">
+                  <span class="volume-title">VOLUME</span>
+                  <span id="volume-pct-label" class="volume-pct">70%</span>
+                </div>
+                <div class="volume-slider-row">
+                  <button id="btn-vol-mute-toggle" class="vol-mini-btn" type="button" title="Mute/Unmute">🔈</button>
+                  <input type="range" id="master-volume-slider" min="0" max="100" value="70" class="volume-range" aria-label="Master Volume">
+                  <span class="volume-icon-max">🔊</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Pause Button -->
+          <button id="btn-hud-pause" class="btn-icon btn-cartoon" title="Pause Game (Esc)" aria-label="Pause Game">
+            <span class="icon-label">⏸</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- World Interaction Hint (Bottom Floating Tip) -->
+    <div id="game-controls-hint" class="controls-hint scene-hidden">
+      <span>Move with <strong>A / D</strong> or <strong>◀ / ▶</strong> • Jump with <strong>SPACE</strong> • Approach or
+        Click the <strong>Chest</strong> to inspect inventory</span>
+    </div>
+
+    <!-- LEVEL 1: INVENTORY PANEL (Displays Mystery Box contents) -->
+    <aside id="inventory-panel" class="inventory-panel scene-hidden" aria-label="Box Inventory">
+      <div class="inv-header">
+        <span class="inv-icon">📦</span>
+        <span class="inv-title">CHEST INVENTORY</span>
+      </div>
+      <div class="inv-items">
+        <div class="inv-badge badge-red" title="3 Red Balls">
+          <span class="inv-ball ball-red"></span>
+          <span class="inv-label">Red:</span>
+          <strong class="inv-count" id="inv-count-red">3</strong>
+        </div>
+        <div class="inv-badge badge-blue" title="2 Blue Balls">
+          <span class="inv-ball ball-blue"></span>
+          <span class="inv-label">Blue:</span>
+          <strong class="inv-count" id="inv-count-blue">2</strong>
+        </div>
+        <div class="inv-badge badge-green" title="1 Green Ball">
+          <span class="inv-ball ball-green"></span>
+          <span class="inv-label">Green:</span>
+          <strong class="inv-count" id="inv-count-green">1</strong>
+        </div>
+        <div class="inv-badge badge-total" title="Total Balls in Chest">
+          <span class="inv-label">Total:</span>
+          <strong class="inv-count" id="inv-count-total">6</strong>
+        </div>
+      </div>
+    </aside>
+
+    <!-- LEVEL 1: PROBABILITY CHALLENGE CARD (Pops up upon inspecting chest) -->
+    <section id="challenge-panel" class="challenge-panel scene-hidden" aria-label="Probability Challenge">
+      <div class="challenge-card">
+        <!-- Header with ribbon -->
+        <div class="challenge-header">
+          <span class="challenge-step-badge" id="challenge-step-badge">QUESTION 1 OF 3</span>
+          <h2 class="challenge-title">PROBABILITY CHALLENGE</h2>
+        </div>
+
+        <!-- Prompt Text -->
+        <div class="challenge-body">
+          <p id="challenge-question-text" class="challenge-prompt">
+            What is the probability of drawing a <span class="hl-blue">Blue ball</span>?
+          </p>
+
+          <!-- 3 Answer Choices -->
+          <div id="challenge-options" class="challenge-options-grid" role="group" aria-label="Answer Options">
+            <!-- Dynamically populated -->
+          </div>
+
+          <!-- Explanation & Result Feedback Box -->
+          <div id="challenge-feedback" class="challenge-feedback feedback-hidden" aria-live="polite">
+            <span id="feedback-icon" class="feedback-icon">✨</span>
+            <div id="feedback-text" class="feedback-text"></div>
+          </div>
+        </div>
+
+        <!-- Action: Next Question Button -->
+        <div class="challenge-footer">
+          <button id="btn-next-question" class="btn-game btn-start next-q-btn btn-hidden">
+            <span class="btn-3d-shadow"></span>
+            <span class="btn-3d-edge"></span>
+            <span class="btn-3d-face">
+              <span class="btn-text" id="btn-next-text">NEXT QUESTION ▶</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEVEL 2: PREDICT AND REVEAL PANEL -->
+    <section id="predict-panel" class="predict-panel scene-hidden" aria-label="Level 2 Predict and Reveal">
+      <div class="challenge-card predict-card">
+        <div class="challenge-header">
+          <span class="challenge-step-badge" id="predict-step-badge">DRAW 1 OF 5</span>
+          <h2 class="challenge-title">PREDICT AND REVEAL</h2>
+        </div>
+
+        <div class="challenge-body predict-body">
+          <p class="challenge-prompt">
+            Predict which colour ball will be drawn from the mystery box:
+          </p>
+
+          <!-- 3 Prediction Buttons: RED, BLUE, GREEN -->
+          <div class="predict-buttons-grid" role="radiogroup" aria-label="Select Color Prediction">
+            <button id="btn-pred-red" class="btn-pred btn-pred-red" type="button" data-color="red"
+              aria-label="Predict Red">
+              <span class="pred-ball ball-red"></span>
+              <span class="pred-title">RED</span>
+              <span class="pred-odds" id="pred-odds-red">3 in Box</span>
+            </button>
+            <button id="btn-pred-blue" class="btn-pred btn-pred-blue" type="button" data-color="blue"
+              aria-label="Predict Blue">
+              <span class="pred-ball ball-blue"></span>
+              <span class="pred-title">BLUE</span>
+              <span class="pred-odds" id="pred-odds-blue">2 in Box</span>
+            </button>
+            <button id="btn-pred-green" class="btn-pred btn-pred-green" type="button" data-color="green"
+              aria-label="Predict Green">
+              <span class="pred-ball ball-green"></span>
+              <span class="pred-title">GREEN</span>
+              <span class="pred-odds" id="pred-odds-green">1 in Box</span>
+            </button>
+          </div>
+
+          <!-- Large Animated DRAW Button -->
+          <div class="draw-action-wrap">
+            <button id="btn-draw-ball" class="btn-game btn-draw-large" type="button">
+              <span class="btn-3d-shadow"></span>
+              <span class="btn-3d-edge"></span>
+              <span class="btn-3d-face">
+                <span class="btn-icon-symbol">🎲</span>
+                <span class="btn-text">DRAW BALL!</span>
+              </span>
+            </button>
+          </div>
+
+          <!-- Result Reveal Spotlight Card -->
+          <div id="draw-reveal-card" class="draw-reveal-card reveal-hidden">
+            <div class="reveal-ball-wrap">
+              <span id="reveal-ball-sphere" class="reveal-ball-sphere ball-red"></span>
+            </div>
+            <div class="reveal-info">
+              <h3 id="reveal-ball-title">REVEALED: RED BALL!</h3>
+              <p id="reveal-result-msg">Your Prediction: <strong>RED</strong> (CORRECT! +300 pts)</p>
+            </div>
+          </div>
+
+          <!-- Dynamic Probability Tracking Table -->
+          <div class="probability-tracker">
+            <div class="tracker-header">
+              <span class="tracker-title">📊 PROBABILITY TRACKER</span>
+              <span id="tracker-draw-count" class="tracker-count">Total Draws: 0 / 5</span>
+            </div>
+            <table class="tracker-table">
+              <thead>
+                <tr>
+                  <th>Ball</th>
+                  <th>Drawn</th>
+                  <th>Experimental %</th>
+                  <th>Theoretical %</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr id="row-red">
+                  <td><span class="inv-ball ball-red"></span> Red</td>
+                  <td id="td-red-count">0</td>
+                  <td id="td-red-exp">0.0%</td>
+                  <td id="td-red-theo">50.0%</td>
+                </tr>
+                <tr id="row-blue">
+                  <td><span class="inv-ball ball-blue"></span> Blue</td>
+                  <td id="td-blue-count">0</td>
+                  <td id="td-blue-exp">0.0%</td>
+                  <td id="td-blue-theo">33.3%</td>
+                </tr>
+                <tr id="row-green">
+                  <td><span class="inv-ball ball-green"></span> Green</td>
+                  <td id="td-green-count">0</td>
+                  <td id="td-green-exp">0.0%</td>
+                  <td id="td-green-theo">16.7%</td>
+                </tr>
+              </tbody>
+            </table>
+            <div id="tracker-explanation" class="tracker-explanation">
+              Select your color prediction and press <strong>DRAW BALL!</strong> to observe probability in action.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEVEL 3: CONDITIONAL PROBABILITY PANEL (Drawing Without Replacement) -->
+    <section id="conditional-panel" class="conditional-panel scene-hidden" aria-label="Level 3 Conditional Probability">
+      <div class="challenge-card conditional-card">
+        <!-- Header with badge -->
+        <div class="challenge-header">
+          <span class="challenge-step-badge" id="conditional-step-badge">CHALLENGE 1 OF 5</span>
+          <h2 class="challenge-title">CONDITIONAL PROBABILITY</h2>
+        </div>
+
+        <div class="conditional-concept-ribbon">
+          <span class="concept-icon">🎲</span>
+          <span class="concept-text">DRAWING WITHOUT REPLACEMENT: <em>P(B | A)</em></span>
+        </div>
+
+        <div class="challenge-body conditional-body">
+          <!-- Step 1: Given Draw (Removed Balls Set Aside) -->
+          <div class="conditional-step-card step-removed">
+            <div class="step-card-header">
+              <span class="step-num">STEP 1</span>
+              <span class="step-title">Ball(s) Drawn & Removed from Box:</span>
+            </div>
+            <div class="set-aside-tray-container">
+              <div id="l3-removed-tray" class="set-aside-tray">
+                <!-- Dynamically populated with drawn/removed ball(s) -->
+              </div>
+              <div class="tray-note">⚠️ <em>Set aside permanently &mdash; denominator decreases!</em></div>
+            </div>
+          </div>
+
+          <!-- Step 2: Updated Remaining Inventory in the Mystery Box -->
+          <div class="conditional-step-card step-remaining">
+            <div class="step-card-header">
+              <span class="step-num">STEP 2</span>
+              <span class="step-title">Updated Remaining in Chest:</span>
+            </div>
+            <div class="updated-inventory-badges">
+              <div class="l3-badge badge-red">
+                <span class="inv-ball ball-red"></span>
+                <span>Red: <strong id="l3-count-red">2</strong></span>
+              </div>
+              <div class="l3-badge badge-blue">
+                <span class="inv-ball ball-blue"></span>
+                <span>Blue: <strong id="l3-count-blue">2</strong></span>
+              </div>
+              <div class="l3-badge badge-green">
+                <span class="inv-ball ball-green"></span>
+                <span>Green: <strong id="l3-count-green">1</strong></span>
+              </div>
+              <div class="l3-badge badge-total l3-badge-total">
+                <span>New Total: <strong id="l3-count-total">5</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 3: Question Prompt -->
+          <div class="conditional-prompt-wrap">
+            <p id="conditional-question-text" class="challenge-prompt">
+              What is the probability of drawing <strong>another Red ball</strong>?
+            </p>
+          </div>
+
+          <!-- 3 Answer Choices -->
+          <div id="conditional-options" class="challenge-options-grid" role="group" aria-label="Level 3 Answer Options">
+            <!-- Dynamically populated -->
+          </div>
+
+          <!-- Formula & Mathematical Breakdown Box -->
+          <div id="conditional-feedback" class="challenge-feedback feedback-hidden" aria-live="polite">
+            <span id="conditional-feedback-icon" class="feedback-icon">✨</span>
+            <div class="feedback-content">
+              <div id="conditional-feedback-formula" class="feedback-formula"></div>
+              <div id="conditional-feedback-text" class="feedback-text"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action: Next Challenge Button -->
+        <div class="challenge-footer">
+          <button id="btn-next-conditional" class="btn-game btn-start next-q-btn btn-hidden">
+            <span class="btn-3d-shadow"></span>
+            <span class="btn-3d-edge"></span>
+            <span class="btn-3d-face">
+              <span class="btn-text" id="btn-next-cond-text">NEXT CHALLENGE ▶</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen Feedback Glow Flash (Green for correct, Red for incorrect) -->
+    <div id="screen-feedback-flash" class="screen-flash-overlay"></div>
+
+    <!-- START SCREEN (Main Menu Scene) -->
+    <section id="start-screen" class="start-screen" aria-label="Start Screen">
+      <div class="start-backdrop"></div>
+
+      <!-- Floating Animated Deco Elements -->
+      <div class="deco-star deco-star-1"><img src="assets/images/star.svg" alt="star"></div>
+      <div class="deco-star deco-star-2"><img src="assets/images/star.svg" alt="star"></div>
+      <div class="deco-coin deco-coin-1"><img src="assets/images/coin.svg" alt="coin"></div>
+      <div class="deco-coin deco-coin-2"><img src="assets/images/coin.svg" alt="coin"></div>
+
+      <div class="start-content">
+        <!-- Big Wooden Title Banner -->
+        <div class="wooden-title-banner">
+          <div class="banner-plank">
+            <div class="banner-screw screw-tl"></div>
+            <div class="banner-screw screw-tr"></div>
+            <div class="banner-screw screw-bl"></div>
+            <div class="banner-screw screw-br"></div>
+            <h1 class="game-main-title">THE MYSTERY BOX</h1>
+            <div class="title-accent-tag">CHALLENGE</div>
+          </div>
+          <div class="parchment-ribbon">
+            <span class="ribbon-tail tail-left"></span>
+            <p class="game-subtitle">Explore, Predict and Master Probability</p>
+            <span class="ribbon-tail tail-right"></span>
+          </div>
+        </div>
+
+        <!-- Center Stage Showcase (Boy Explorer & Golden Chest) -->
+        <div class="start-hero-showcase">
+          <div class="hero-character-wrap bounce-gentle">
+            <img src="assets/characters/boy-explorer.svg" alt="Boy Explorer" class="hero-explorer-img">
+          </div>
+          <div class="hero-chest-wrap chest-pulse-glow">
+            <img src="assets/images/chest-gold.svg" alt="Golden Mystery Box" class="hero-chest-img">
+            <div class="mystery-sparkle sparkle-1">✦</div>
+            <div class="mystery-sparkle sparkle-2">✧</div>
+            <div class="mystery-sparkle sparkle-3">?</div>
+          </div>
+        </div>
+
+        <!-- Start Menu Action Buttons -->
+        <div class="start-button-group">
+          <!-- Start Game Button -->
+          <button id="btn-start-game" class="btn-game btn-start">
+            <span class="btn-3d-shadow"></span>
+            <span class="btn-3d-edge"></span>
+            <span class="btn-3d-face">
+              <span class="btn-icon-symbol">▶</span>
+              <span class="btn-text">START GAME</span>
+            </span>
+          </button>
+
+          <!-- How to Play Button -->
+          <button id="btn-how-to-play" class="btn-game btn-how">
+            <span class="btn-3d-shadow"></span>
+            <span class="btn-3d-edge"></span>
+            <span class="btn-3d-face">
+              <span class="btn-icon-symbol">📜</span>
+              <span class="btn-text">HOW TO PLAY</span>
+            </span>
+          </button>
+
+          <!-- Sound On/Off Button -->
+          <button id="btn-sound-toggle" class="btn-game btn-sound">
+            <span class="btn-3d-shadow"></span>
+            <span class="btn-3d-edge"></span>
+            <span class="btn-3d-face">
+              <span class="btn-icon-symbol" id="start-sound-icon">🔊</span>
+              <span class="btn-text" id="start-sound-text">SOUND: ON</span>
+            </span>
+          </button>
+        </div>
+
+        <!-- Footer Tagline -->
+        <footer class="start-footer">
+          <span>A 2D Cartoon Platform Adventure • Ready for Exploration</span>
+        </footer>
+      </div>
+    </section>
+
+    <!-- HOW TO PLAY MODAL DIALOG -->
+    <div id="modal-how-to-play" class="game-modal-overlay modal-hidden" role="dialog" aria-modal="true"
+      aria-labelledby="modal-how-title">
+      <div class="modal-wooden-card">
+        <button id="btn-close-modal" class="btn-modal-close" aria-label="Close Instructions">✕</button>
+
+        <div class="modal-header-banner">
+          <h2 id="modal-how-title">HOW TO PLAY</h2>
+        </div>
+
+        <div class="modal-body-parchment">
+          <div class="guide-card">
+            <div class="guide-icon">🗺️</div>
+            <div class="guide-info">
+              <h3>Explore the Island</h3>
+              <p>Guide Leo across vibrant grassy platforms with flowing waterfalls, glowing stars, and hidden coins.</p>
+            </div>
+          </div>
+
+          <div class="guide-card">
+            <div class="guide-icon">🎁</div>
+            <div class="guide-info">
+              <h3>The Golden Mystery Box</h3>
+              <p>Reach the giant golden chest at the heart of the world. Click or interact with it to inspect magical
+                treasures.</p>
+            </div>
+          </div>
+
+          <div class="guide-card">
+            <div class="guide-icon">🎮</div>
+            <div class="guide-info">
+              <h3>Adventure Controls</h3>
+              <p>Move with <kbd>A</kbd> / <kbd>D</kbd> or <kbd>◀</kbd> / <kbd>▶</kbd>. Jump with <kbd>SPACE</kbd> or
+                <kbd>▲</kbd>. Toggle sound anytime with <kbd>M</kbd>.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="btn-how-got-it" class="btn-game btn-start btn-modal-action">
+            <span class="btn-3d-shadow"></span>
+            <span class="btn-3d-edge"></span>
+            <span class="btn-3d-face">
+              <span class="btn-text">GOT IT! LET'S EXPLORE</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAUSE MODAL OVERLAY -->
+    <div id="modal-pause" class="game-modal-overlay modal-hidden" role="dialog" aria-modal="true">
+      <div class="modal-wooden-card pause-card">
+        <div class="modal-header-banner">
+          <h2>GAME PAUSED</h2>
+        </div>
+
+        <div class="pause-options">
+          <button id="btn-pause-resume" class="btn-game btn-start pause-btn">
+            <span class="btn-3d-shadow"></span>
+            <span class="btn-3d-edge"></span>
+            <span class="btn-3d-face">
+              <span class="btn-icon-symbol">▶</span>
+              <span class="btn-text">RESUME</span>
+            </span>
+          </button>
+
+          <button id="btn-pause-restart" class="btn-game btn-how pause-btn">
+            <span class="btn-3d-shadow"></span>
+            <span class="btn-3d-edge"></span>
+            <span class="btn-3d-face">
+              <span class="btn-icon-symbol">🔄</span>
+              <span class="btn-text">RESTART STAGE</span>
+            </span>
+          </button>
+
+          <button id="btn-pause-menu" class="btn-game btn-sound pause-btn">
+            <span class="btn-3d-shadow"></span>
+            <span class="btn-3d-edge"></span>
+            <span class="btn-3d-face">
+              <span class="btn-icon-symbol">🏠</span>
+              <span class="btn-text">MAIN MENU</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEVEL COMPLETE CELEBRATION MODAL -->
+    <div id="modal-level-complete" class="game-modal-overlay modal-hidden" role="dialog" aria-modal="true"
+      aria-labelledby="complete-title">
+      <div class="modal-wooden-card complete-card">
+        <div class="modal-header-banner victory-banner">
+          <h2 id="complete-title">🎉 LEVEL 1 COMPLETE!</h2>
+        </div>
+
+        <div class="complete-body">
+          <p class="complete-subtitle">Inventory Mastered! You've grasped basic probability.</p>
+
+          <!-- 3 Golden Victory Stars -->
+          <div class="victory-stars-group">
+            <img src="assets/images/star.svg" class="victory-star star-1 star-pulse-slow" alt="Star 1">
+            <img src="assets/images/star.svg" class="victory-star star-2 star-pulse-slow" alt="Star 2">
+            <img src="assets/images/star.svg" class="victory-star star-3 star-pulse-slow" alt="Star 3">
+          </div>
+
+          <!-- Stats Grid -->
+          <div class="complete-stats-grid">
+            <div class="stat-pill">
+              <span class="stat-label">CORRECT</span>
+              <strong class="stat-val" id="complete-correct-count">3 / 3</strong>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-label">ACCURACY</span>
+              <strong class="stat-val" id="complete-accuracy">100%</strong>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-label">POINTS EARNED</span>
+              <strong class="stat-val" id="complete-score-added">+750</strong>
+            </div>
+          </div>
+
+          <!-- Level 2 Unlocked Banner -->
+          <div class="unlock-banner">
+            <span class="unlock-icon">🔓</span>
+            <div class="unlock-text">
+              <span class="unlock-title">LEVEL 2 UNLOCKED!</span>
+              <span class="unlock-desc">Probability Predictions & Mystery Draws</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="complete-actions">
+          <button id="btn-complete-next" class="btn-game btn-start">
+            <span class="btn-3d-shadow"></span>
+            <span class="btn-3d-edge"></span>
+            <span class="btn-3d-face">
+              <span class="btn-text">CONTINUE TO LEVEL 2 ▶</span>
+            </span>
+          </button>
+          <button id="btn-complete-replay" class="btn-game btn-sound">
+            <span class="btn-3d-shadow"></span>
+            <span class="btn-3d-edge"></span>
+            <span class="btn-3d-face">
+              <span class="btn-text">REPLAY LEVEL 1 🔄</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEVEL 2 COMPLETE CELEBRATION MODAL -->
+    <div id="modal-level2-complete" class="game-modal-overlay modal-hidden" role="dialog" aria-modal="true"
+      aria-labelledby="complete2-title">
+      <div class="modal-wooden-card complete-card">
+        <div class="modal-header-banner victory-banner">
+          <h2 id="complete2-title">🎉 LEVEL 2 COMPLETE!</h2>
+        </div>
+
+        <div class="complete-body">
+          <p class="complete-subtitle">Predictions Mastered! You've observed probability in action.</p>
+
+          <!-- 3 Golden Victory Stars -->
+          <div class="victory-stars-group">
+            <img src="assets/images/star.svg" class="victory-star star-1 star-pulse-slow" alt="Star 1">
+            <img src="assets/images/star.svg" class="victory-star star-2 star-pulse-slow" alt="Star 2">
+            <img src="assets/images/star.svg" class="victory-star star-3 star-pulse-slow" alt="Star 3">
+          </div>
+
+          <!-- Stats Grid -->
+          <div class="complete-stats-grid">
+            <div class="stat-pill">
+              <span class="stat-label">ACCURATE PREDICTIONS</span>
+              <strong class="stat-val" id="complete2-correct-count">4 / 5</strong>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-label">SUCCESS RATE</span>
+              <strong class="stat-val" id="complete2-accuracy">80%</strong>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-label">TOTAL SCORE</span>
+              <strong class="stat-val" id="complete2-score-added">+1,200</strong>
+            </div>
+          </div>
+
+          <!-- Level 3 Unlocked Banner -->
+          <div class="unlock-banner">
+            <span class="unlock-icon">🔓</span>
+            <div class="unlock-text">
+              <span class="unlock-title">LEVEL 3 UNLOCKED!</span>
+              <span class="unlock-desc">The Master Probability Challenge</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="complete-actions">
+          <button id="btn-complete2-next" class="btn-game btn-start">
+            <span class="btn-3d-shadow"></span>
+            <span class="btn-3d-edge"></span>
+            <span class="btn-3d-face">
+              <span class="btn-text">CONTINUE TO LEVEL 3 ▶</span>
+            </span>
+          </button>
+          <button id="btn-complete2-replay" class="btn-game btn-sound">
+            <span class="btn-3d-shadow"></span>
+            <span class="btn-3d-edge"></span>
+            <span class="btn-3d-face">
+              <span class="btn-text">REPLAY LEVEL 2 🔄</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GRAND VICTORY CELEBRATION MODAL (All 3 Levels Completed) -->
+    <div id="modal-grand-victory" class="game-modal-overlay modal-hidden" role="dialog" aria-modal="true"
+      aria-labelledby="grand-victory-title">
+      <div class="modal-wooden-card grand-victory-card">
+        <div class="modal-header-banner grand-banner">
+          <h2 id="grand-victory-title">🎉 CONGRATULATIONS! 🎉</h2>
+        </div>
+
+        <div class="grand-victory-body">
+          <div class="grand-trophy-showcase">
+            <span class="grand-trophy-symbol">🏆</span>
+            <div class="grand-archmage-badge">GRAND PROBABILITY ARCHMAGE</div>
+          </div>
+
+          <p class="complete-subtitle">
+            Congratulations, Explorer Leo! You have mastered the Mystery Box and conquered all probability challenges!
+          </p>
+
+          <!-- 3 Golden Victory Stars -->
+          <div class="victory-stars-group" id="grand-stars-group">
+            <img src="assets/images/star.svg" class="victory-star star-1 star-pulse-slow" alt="Star 1">
+            <img src="assets/images/star.svg" class="victory-star star-2 star-pulse-slow" alt="Star 2">
+            <img src="assets/images/star.svg" class="victory-star star-3 star-pulse-slow" alt="Star 3">
+          </div>
+
+          <!-- All Levels Mastered Recap Grid -->
+          <div class="grand-levels-recap">
+            <div class="recap-row recap-l1">
+              <span class="recap-level-name">Level 1: Inventory Inspection</span>
+              <span class="recap-status">✅ Mastered</span>
+            </div>
+            <div class="recap-row recap-l2">
+              <span class="recap-level-name">Level 2: Predict and Reveal</span>
+              <span class="recap-status">✅ Mastered</span>
+            </div>
+            <div class="recap-row recap-l3">
+              <span class="recap-level-name">Level 3: Conditional Probability</span>
+              <span class="recap-status">✅ Mastered</span>
+            </div>
+          </div>
+
+          <!-- Grand Stats Grid: Total score, Correct answers, Incorrect answers, Accuracy %, Stars earned -->
+          <div class="complete-stats-grid grand-stats-grid">
+            <div class="stat-pill stat-score-pill">
+              <span class="stat-label">TOTAL SCORE</span>
+              <strong class="stat-val text-gold" id="grand-total-score">3,500</strong>
+            </div>
+            <div class="stat-pill stat-correct-pill">
+              <span class="stat-label">CORRECT ANSWERS</span>
+              <strong class="stat-val text-green" id="grand-correct-count">12</strong>
+            </div>
+            <div class="stat-pill stat-incorrect-pill">
+              <span class="stat-label">INCORRECT ANSWERS</span>
+              <strong class="stat-val text-red" id="grand-incorrect-count">0</strong>
+            </div>
+            <div class="stat-pill stat-accuracy-pill">
+              <span class="stat-label">ACCURACY RATE</span>
+              <strong class="stat-val" id="grand-accuracy">100%</strong>
+            </div>
+            <div class="stat-pill stat-stars-pill">
+              <span class="stat-label">STARS EARNED</span>
+              <strong class="stat-val" id="grand-stars-text">3 / 3 ⭐⭐⭐</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons: Replay & Main Menu -->
+        <div class="complete-actions grand-actions">
+          <button id="btn-grand-replay-all" class="btn-game btn-start">
+            <span class="btn-3d-shadow"></span>
+            <span class="btn-3d-edge"></span>
+            <span class="btn-3d-face">
+              <span class="btn-icon-symbol">🔄</span>
+              <span class="btn-text">REPLAY ADVENTURE</span>
+            </span>
+          </button>
+          <button id="btn-grand-menu" class="btn-game btn-sound">
+            <span class="btn-3d-shadow"></span>
+            <span class="btn-3d-edge"></span>
+            <span class="btn-3d-face">
+              <span class="btn-icon-symbol">🏠</span>
+              <span class="btn-text">MAIN MENU</span>
+            </span>
+          </button>
+          <button id="btn-grand-replay-l3" class="btn-game btn-how">
+            <span class="btn-3d-shadow"></span>
+            <span class="btn-3d-edge"></span>
+            <span class="btn-3d-face">
+              <span class="btn-icon-symbol">🎲</span>
+              <span class="btn-text">REPLAY LEVEL 3</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCENE TRANSITION OVERLAY (Curtain Wipe & Flash) -->
+    <div id="scene-curtain" class="scene-curtain">
+      <div class="curtain-slice curtain-top"></div>
+      <div class="curtain-slice curtain-bottom"></div>
+      <div class="curtain-flash"></div>
+    </div>
+
+    <!-- Chest Inspection Popup Toast -->
+    <div id="toast-chest-interact" class="chest-toast toast-hidden">
+      <span class="toast-icon">✨</span>
+      <span class="toast-msg">The Golden Mystery Box hums with ancient probability magic!</span>
+    </div>
+  </div>
+
+  <!-- JavaScript Modules -->
+  <script src="js/audio.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/probability.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+
+</html>

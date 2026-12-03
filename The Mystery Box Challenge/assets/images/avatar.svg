@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%">
+  <defs>
+    <radialGradient id="avatarBg" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#68D8D6"/>
+      <stop offset="100%" stop-color="#07B1CA"/>
+    </radialGradient>
+    <linearGradient id="avatarFrame" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFECB3"/>
+      <stop offset="50%" stop-color="#FFB300"/>
+      <stop offset="100%" stop-color="#8D4004"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Frame Circle -->
+  <circle cx="50" cy="50" r="48" fill="url(#avatarFrame)" stroke="#3E1A05" stroke-width="3"/>
+  <circle cx="50" cy="50" r="41" fill="url(#avatarBg)" stroke="#115450" stroke-width="2"/>
+
+  <!-- Character Head Clip -->
+  <g transform="translate(-1, 8) scale(0.51)">
+    <!-- Hat -->
+    <ellipse cx="100" cy="50" rx="55" ry="14" fill="#C27318" stroke="#6E2C00" stroke-width="3"/>
+    <path d="M72 48 C70 18, 130 18, 128 48 Z" fill="#E89B35" stroke="#6E2C00" stroke-width="3"/>
+    <circle cx="100" cy="36" r="6" fill="#F1C40F" stroke="#B7950B" stroke-width="2"/>
+    <!-- Head & Face -->
+    <ellipse cx="100" cy="80" rx="36" ry="34" fill="#FFE0BD" stroke="#D49A6A" stroke-width="3"/>
+    <!-- Ears -->
+    <circle cx="64" cy="80" r="8" fill="#FFE0BD" stroke="#D49A6A" stroke-width="2"/>
+    <circle cx="136" cy="80" r="8" fill="#FFE0BD" stroke="#D49A6A" stroke-width="2"/>
+    <!-- Cheeks -->
+    <circle cx="78" cy="88" r="7" fill="#F1948A" opacity="0.6"/>
+    <circle cx="122" cy="88" r="7" fill="#F1948A" opacity="0.6"/>
+    <!-- Eyes -->
+    <ellipse cx="86" cy="78" rx="6" ry="8" fill="#2C3E50"/>
+    <ellipse cx="114" cy="78" rx="6" ry="8" fill="#2C3E50"/>
+    <circle cx="84" cy="75" r="2.5" fill="#FFFFFF"/>
+    <circle cx="112" cy="75" r="2.5" fill="#FFFFFF"/>
+    <!-- Smile -->
+    <path d="M88 90 Q100 102 112 90" fill="#922B21" stroke="#5D4037" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- Hair fringe -->
+    <path d="M68 64 Q80 50 95 62 Q110 48 132 64 Q125 50 100 48 Q75 50 68 64 Z" fill="#6E2C00"/>
+    <!-- Scarf collar -->
+    <path d="M80 114 Q100 126 120 114 Q108 132 100 136 Q92 132 80 114 Z" fill="#E74C3C" stroke="#922B21" stroke-width="2"/>
+  </g>
+</svg>

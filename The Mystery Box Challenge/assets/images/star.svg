@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="100%" height="100%">
+  <defs>
+    <linearGradient id="starGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFF59D"/>
+      <stop offset="40%" stop-color="#FFD54F"/>
+      <stop offset="100%" stop-color="#FF6F00"/>
+    </linearGradient>
+    <filter id="starGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#FFB300" flood-opacity="0.8"/>
+    </filter>
+  </defs>
+  <g filter="url(#starGlow)">
+    <polygon points="32,4 40,22 60,24 45,38 50,58 32,47 14,58 19,38 4,24 24,22" 
+             fill="url(#starGrad)" stroke="#B26A00" stroke-width="2.5" stroke-linejoin="round"/>
+    <!-- Star shine highlight -->
+    <polygon points="32,9 37,22 49,24 39,33 42,46 32,40 32,9" fill="#FFFDE7" opacity="0.6"/>
+    <circle cx="28" cy="22" r="3" fill="#FFFFFF" opacity="0.8"/>
+  </g>
+</svg>

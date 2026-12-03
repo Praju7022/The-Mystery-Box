@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240" width="100%" height="100%">
+  <defs>
+    <radialGradient id="skinGlow" cx="50%" cy="40%" r="50%">
+      <stop offset="0%" stop-color="#FFE0BD"/>
+      <stop offset="100%" stop-color="#F2BA88"/>
+    </radialGradient>
+    <linearGradient id="hatGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E89B35"/>
+      <stop offset="60%" stop-color="#C27318"/>
+      <stop offset="100%" stop-color="#8F4B00"/>
+    </linearGradient>
+    <linearGradient id="vestGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3498DB"/>
+      <stop offset="100%" stop-color="#1B4F72"/>
+    </linearGradient>
+    <linearGradient id="bootGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#784212"/>
+      <stop offset="100%" stop-color="#4E2706"/>
+    </linearGradient>
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#000" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+
+  <!-- Shadow beneath player -->
+  <ellipse cx="100" cy="232" rx="45" ry="8" fill="#14321A" opacity="0.45"/>
+
+  <!-- Backpack (Peeking behind) -->
+  <rect x="52" y="110" width="96" height="55" rx="14" fill="#9C640C" stroke="#4D2E04" stroke-width="4"/>
+  <rect x="62" y="102" width="76" height="18" rx="8" fill="#B9770E" stroke="#4D2E04" stroke-width="3"/>
+  <circle cx="100" cy="111" r="5" fill="#F1C40F"/>
+
+  <!-- Legs & Boots -->
+  <!-- Left Leg -->
+  <rect x="74" y="172" width="18" height="38" rx="6" fill="#F39C12" stroke="#7E5109" stroke-width="3"/>
+  <path d="M68 206 C68 200, 94 200, 94 206 L94 226 C94 230, 62 230, 62 226 Z" fill="url(#bootGrad)" stroke="#2C1201" stroke-width="3"/>
+  <rect x="62" y="222" width="32" height="6" rx="2" fill="#2C1201"/>
+
+  <!-- Right Leg -->
+  <rect x="108" y="172" width="18" height="38" rx="6" fill="#F39C12" stroke="#7E5109" stroke-width="3"/>
+  <path d="M106 206 C106 200, 132 200, 132 206 L138 226 C138 230, 106 230, 106 226 Z" fill="url(#bootGrad)" stroke="#2C1201" stroke-width="3"/>
+  <rect x="106" y="222" width="32" height="6" rx="2" fill="#2C1201"/>
+
+  <!-- Torso & Explorer Shirt -->
+  <path d="M68 116 Q100 110 132 116 L128 174 Q100 178 72 174 Z" fill="#2980B9" stroke="#1A5276" stroke-width="4"/>
+  <!-- Vest overlay -->
+  <path d="M68 116 L88 174 L72 174 Z" fill="#1F618D"/>
+  <path d="M132 116 L112 174 L128 174 Z" fill="#1F618D"/>
+  <!-- Adventurer Scarf / Bandana -->
+  <path d="M80 114 Q100 126 120 114 Q108 136 100 140 Q92 136 80 114 Z" fill="#E74C3C" stroke="#922B21" stroke-width="3"/>
+  <!-- Belt -->
+  <rect x="70" y="164" width="60" height="10" rx="3" fill="#5D4037" stroke="#3E2723" stroke-width="2"/>
+  <rect x="92" y="162" width="16" height="14" rx="3" fill="#F1C40F" stroke="#B7950B" stroke-width="2"/>
+
+  <!-- Arms -->
+  <!-- Left Arm -->
+  <g>
+    <path d="M68 120 Q50 145 60 166" stroke="#2980B9" stroke-width="14" stroke-linecap="round"/>
+    <circle cx="60" cy="166" r="9" fill="url(#skinGlow)" stroke="#C38B57" stroke-width="2"/>
+  </g>
+  <!-- Right Arm (Excited / Wave pose) -->
+  <g>
+    <path d="M132 120 Q150 135 142 165" stroke="#2980B9" stroke-width="14" stroke-linecap="round"/>
+    <circle cx="142" cy="165" r="9" fill="url(#skinGlow)" stroke="#C38B57" stroke-width="2"/>
+    <!-- Magnifying glass / Explorer gear in hand -->
+    <circle cx="148" cy="172" r="12" fill="none" stroke="#D4AC0D" stroke-width="4"/>
+    <circle cx="148" cy="172" r="9" fill="#85C1E9" opacity="0.6"/>
+    <line x1="142" y1="178" x2="134" y2="188" stroke="#5D4037" stroke-width="5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Head & Face -->
+  <ellipse cx="100" cy="78" rx="36" ry="34" fill="url(#skinGlow)" stroke="#D49A6A" stroke-width="3"/>
+  
+  <!-- Ears -->
+  <circle cx="64" cy="78" r="8" fill="url(#skinGlow)" stroke="#D49A6A" stroke-width="2"/>
+  <circle cx="136" cy="78" r="8" fill="url(#skinGlow)" stroke="#D49A6A" stroke-width="2"/>
+
+  <!-- Cheerful Rosy Cheeks -->
+  <circle cx="78" cy="88" r="7" fill="#F1948A" opacity="0.5"/>
+  <circle cx="122" cy="88" r="7" fill="#F1948A" opacity="0.5"/>
+
+  <!-- Eyes -->
+  <ellipse cx="86" cy="75" rx="7" ry="9" fill="#2C3E50"/>
+  <ellipse cx="114" cy="75" rx="7" ry="9" fill="#2C3E50"/>
+  <!-- Eye sparkles -->
+  <circle cx="84" cy="72" r="3" fill="#FFFFFF"/>
+  <circle cx="88" cy="76" r="1.5" fill="#FFFFFF"/>
+  <circle cx="112" cy="72" r="3" fill="#FFFFFF"/>
+  <circle cx="116" cy="76" r="1.5" fill="#FFFFFF"/>
+
+  <!-- Eyebrows -->
+  <path d="M78 63 Q86 58 94 62" fill="none" stroke="#5D4037" stroke-width="3" stroke-linecap="round"/>
+  <path d="M106 62 Q114 58 122 63" fill="none" stroke="#5D4037" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Smile -->
+  <path d="M88 88 Q100 102 112 88" fill="#922B21" stroke="#5D4037" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M93 90 Q100 95 107 90" fill="#FFFFFF"/>
+
+  <!-- Cute Hair fringe -->
+  <path d="M68 64 Q80 48 95 62 Q110 46 132 64 Q125 50 100 48 Q75 50 68 64 Z" fill="#6E2C00"/>
+
+  <!-- Explorer Safari Hat -->
+  <ellipse cx="100" cy="52" rx="55" ry="14" fill="#C27318" stroke="#6E2C00" stroke-width="3" filter="url(#softShadow)"/>
+  <ellipse cx="100" cy="50" rx="53" ry="12" fill="url(#hatGrad)"/>
+  <!-- Hat Crown -->
+  <path d="M72 48 C70 18, 130 18, 128 48 Z" fill="url(#hatGrad)" stroke="#6E2C00" stroke-width="3"/>
+  <!-- Hat ribbon band -->
+  <path d="M72 45 Q100 52 128 45 L128 40 Q100 47 72 40 Z" fill="#27AE60" stroke="#145A32" stroke-width="1.5"/>
+  <!-- Gold Badge / Compass icon on hat -->
+  <circle cx="100" cy="36" r="7" fill="#F1C40F" stroke="#B7950B" stroke-width="2"/>
+  <polygon points="100,31 102,36 100,41 98,36" fill="#C0392B"/>
+  <polygon points="95,36 100,38 105,36 100,34" fill="#2980B9"/>
+</svg>
